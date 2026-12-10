@@ -18,10 +18,7 @@ Amazon S3 arxitekturasi asosida yaratilgan zamonaviy, zero-knowledge shifrlangan
   - **Doimiy (Umrbod)**: 1 GB — \$4, 5 GB — \$15, 10 GB — \$25, 25 GB — \$45, 50 GB — \$75
 - **Alohida Admin Panel (`/admin`)**:
   - Foydalanuvchi sahifasidan butunlay alohida.
-  - Tayyor administrator login va paroli:
-    - **Manzil**: `http://127.0.0.1:3000/admin`
-    - **Login**: `admin`
-    - **Parol**: `Admin@BulutS3!2026`
+  -Admin panelini olish uchun bu odamga bog'laning:@Xos1lova
   - Administrator har bir ro'yxatdan o'tgan foydalanuvchi va unda mavjud xotira hajmini (bonus, oylik, doimiy, band va bo'sh joy) ko'ra oladi, lekin foydalanuvchi fayllarini ko'ra olmaydi.
 
 ## Ishga tushirish
