@@ -1,0 +1,12 @@
+{
+  "name": "buluts3-cloud-storage",
+  "version": "1.0.0",
+  "description": "Amazon S3 kabi zero-knowledge shifrlangan bulutli xotira tizimi (BulutS3)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BulutS3 — Shaxsiy Bulut Xotirasi</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            <rect x="9" y="12" width="6" height="4.5" rx="1"/>
+          </svg>
+        </span>
+        <span>Bulut<em>S3</em></span>
+      </a>
+
+      <div class="sidebar-zk-pill">
+        <span>🔐</span>
+        <span>AES-256-GCM Shifrlash Faol</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-item-left"><span>📊</span><span class="nav-item-label">Xotira va Diagramma</span></span>
+        </button>
+        <button class="nav-item" data-view="storage">
+          <span class="nav-item-left"><span>🪣</span><span class="nav-item-label">Bucketlar va Fayllar</span></span>
+          <span class="badge badge-primary" id="nav-obj-count">0</span>
+        </button>
+        <button class="nav-item" data-view="billing">
+          <span class="nav-item-left"><span>💎</span><span class="nav-item-label">Xotira Sotib Olish</span></span>
+        </button>
+      </nav>
+
+      <div>
+        <div class="sidebar-section-head">
+          <span>Mening Bucketlarim</span>
+          <button class="btn btn-ghost btn-sm" id="btn-sidebar-new-bucket" style="padding:2px 7px;">+ Yangi</button>
+        </div>
+        <div class="sidebar-buckets" id="sidebar-buckets-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="mini-quota-box">
+          <div class="mini-quota-top">
+            <span style="color:var(--text-secondary);">Xotira sarfi</span>
+            <strong id="sidebar-quota-pct">0%</strong>
+          </div>
+          <div class="progress-track" style="margin-bottom:8px;">
+            <div class="progress-fill" id="sidebar-quota-bar" style="width:0%"></div>
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-secondary);" id="sidebar-quota-text">0 B / 500 MB</div>
+        </div>
+
+        <div class="user-pill">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.88rem; overflow:hidden; text-overflow:ellipsis;" id="sidebar-username">...</div>
+              <div style="font-size:0.74rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;" id="sidebar-email">...</div>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btn-logout" title="Chiqish">🚪</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="topbar">
+        <div>
+          <h1 id="page-title">Bulut Xotira Boshqaruvi</h1>
+          <p class="topbar-sub" id="page-subtitle">Barcha ma'lumotlaringiz qurilmangizda shifrlanadi — administrator ularni ko'ra olmaydi</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btn-top-new-bucket">🪣 Yangi bucket</button>
+          <button class="btn btn-primary" id="btn-top-upload">⬆️ Fayl yuklash</button>
+        </div>
+      </div>
+
+      <!-- First-time 500 MB Welcome Bonus Banner -->
+      <div class="bonus-banner hidden" id="welcome-bonus-banner">
+        <div>
+          <h3>🎉 Tabriklaymiz! Sizga 1 oy muddatga 500 MB bepul bulut xotirasi bonus sifatida berildi!</h3>
+          <p id="welcome-bonus-text">Bonus xotirangiz faol va hoziroq birinchi shifrlangan bucketlaringizni yaratib fayl yuklashingiz mumkin.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn btn-emerald btn-sm" id="btn-bonus-create-bucket">Birinchi bucket yaratish</button>
+          <button class="btn btn-secondary btn-sm" id="btn-dismiss-bonus">Tushunarli</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW & STORAGE CHARTS -->
+      <section id="view-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span>Jami xotira</span>
+              <span>☁️</span>
+            </div>
+            <div class="kpi-val" id="kpi-total">500 MB</div>
+            <div class="kpi-sub" id="kpi-total-sub">Bonus + Sotib olingan</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span>Band qilingan joy</span>
+              <span>📦</span>
+            </div>
+            <div class="kpi-val" id="kpi-used" style="color:#818cf8;">0 B</div>
+            <div class="kpi-sub" id="kpi-used-sub">0 ta shifrlangan obyekt</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span>Bo'sh joy</span>
+              <span>✨</span>
+            </div>
+            <div class="kpi-val" id="kpi-free" style="color:#34d399;">500 MB</div>
+            <div class="kpi-sub" id="kpi-free-sub">100% foydalanishga tayyor</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span>500 MB Bonus holati</span>
+              <span>🎁</span>
+            </div>
+            <div class="kpi-val" id="kpi-bonus" style="color:#fbbf24;">Faol</div>
+            <div class="kpi-sub" id="kpi-bonus-sub">30 kun qoldi</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Main Used vs Free Storage Donut Diagram -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>📊 Band va Bo'sh Xotira Diagrammasi</h2>
+              <span class="badge badge-cyan" id="chart-total-badge">500 MB</span>
+            </div>
+
+            <div class="donut-wrap">
+              <div class="donut-svg-box">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <linearGradient id="usedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#6366f1" />
+                      <stop offset="100%" stop-color="#06b6d4" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(16,185,129,0.22)" stroke-width="14" />
+                  <circle id="donut-used-arc" cx="60" cy="60" r="48" fill="none" stroke="url(#usedGrad)"
+                    stroke-width="14" stroke-linecap="round"
+                    stroke-dasharray="301.59" stroke-dashoffset="301.59"
+                    style="transition: stroke-dashoffset 0.6s ease;" />
+                </svg>
+                <div class="donut-center">
+                  <strong id="donut-pct">0%</strong>
+                  <span>band qilingan</span>
+                </div>
+              </div>
+
+              <div class="donut-legend">
+                <div class="legend-row">
+                  <span class="legend-left"><span class="legend-dot" style="background:#6366f1;"></span>Band joy</span>
+                  <strong id="legend-used">0 B</strong>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-left"><span class="legend-dot" style="background:#10b981;"></span>Bo'sh joy</span>
+                  <strong id="legend-free" style="color:#34d399;">500 MB</strong>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-left"><span class="legend-dot" style="background:#94a3b8;"></span>Jami hajm</span>
+                  <strong id="legend-total">500 MB</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quota Composition & Bucket Breakdown -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>🧩 Xotira Tarkibi va Bucketlar Taqsimoti</h2>
+              <button class="btn btn-secondary btn-sm" id="btn-go-billing">+ Xotira olish</button>
+            </div>
+
+            <div class="stacked-bar">
+              <div class="stacked-seg seg-bonus" id="seg-bonus" style="width:100%;" title="500 MB Bonus"></div>
+              <div class="stacked-seg seg-monthly" id="seg-monthly" style="width:0%;" title="Oylik xotira"></div>
+              <div class="stacked-seg seg-permanent" id="seg-permanent" style="width:0%;" title="Doimiy xotira"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; font-size:0.8rem;">
+              <span class="badge badge-amber" id="comp-bonus">🎁 Bonus: 500 MB</span>
+              <span class="badge badge-cyan" id="comp-monthly">📅 Oylik: 0 B</span>
+              <span class="badge badge-primary" id="comp-permanent">♾️ Doimiy: 0 B</span>
+            </div>
+
+            <div style="font-size:0.84rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">
+              Bucketlar bo'yicha band joy:
+            </div>
+            <div class="bucket-bars" id="overview-bucket-bars"></div>
+          </div>
+        </div>
+
+        <!-- Quick Recent Buckets -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>🪣 Tezkor Bucketlar</h2>
+            <button class="btn btn-secondary btn-sm" id="btn-view-all-storage">Barchasini ochish →</button>
+          </div>
+          <div class="buckets-grid" id="overview-buckets-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: BUCKETS & ENCRYPTED FILES -->
+      <section id="view-storage" class="hidden">
+        <div class="panel-card" style="margin-bottom:22px;">
+          <div class="panel-head">
+            <h2>🪣 S3 Bucketlar</h2>
+            <button class="btn btn-primary btn-sm" id="btn-storage-new-bucket">+ Yangi bucket yaratish</button>
+          </div>
+          <div class="buckets-grid" id="storage-buckets-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="files-toolbar">
+            <div>
+              <h2 id="current-bucket-title">📂 Barcha shifrlangan fayllar</h2>
+              <p style="font-size:0.82rem; color:var(--text-secondary);" id="current-bucket-subtitle">
+                Har bir fayl va uning tavsifi AES-256-GCM bilan himoyalangan
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="search-box">
+                <span class="search-box-icon">🔍</span>
+                <input type="text" id="file-search-input" class="form-input" placeholder="Fayl nomi yoki tavsifi bo'yicha qidirish..." />
+              </div>
+              <button class="btn btn-primary" id="btn-open-upload-modal">⬆️ Fayl yuklash</button>
+            </div>
+          </div>
+
+          <div class="dropzone" id="quick-dropzone">
+            <div style="font-size:1.5rem; margin-bottom:4px;">☁️🔒</div>
+            <div style="font-weight:700; margin-bottom:2px;">Faylni bu yerga tashlang yoki yuklash tugmasini bosing</div>
+            <div style="font-size:0.82rem; color:var(--text-secondary);">Fayl yuklanishidan oldin brauzeringizda shifrlanadi va tavsif yozishingiz mumkin</div>
+          </div>
+
+          <div class="files-list" id="files-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: BILLING & STORAGE PLANS -->
+      <section id="view-billing" class="hidden">
+        <div class="panel-card" style="margin-bottom:22px;">
+          <div class="panel-head" style="flex-wrap:wrap;">
+            <div>
+              <h2>💎 Bulut Xotirasini Kengaytirish</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">
+                Arzonroq oylik tarif yoki bir martalik to'lov bilan umrbod doimiy xotira tanlang
+              </p>
+            </div>
+            <div class="pricing-switch">
+              <button class="switch-tab active" data-billing-tab="monthly">📅 Oylik (30 kun)</button>
+              <button class="switch-tab" data-billing-tab="permanent">♾️ Doimiy (Umrbod)</button>
+            </div>
+          </div>
+
+          <div class="plans-grid" id="dashboard-plans-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>🧾 Xaridlar va Tariflar Tarixi</h2>
+            <span class="badge badge-emerald" id="billing-total-spent">Jami: $0</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tarif</th>
+                  <th>Turi</th>
+                  <th>Hajm</th>
+                  <th>Summa</th>
+                  <th>Karta</th>
+                  <th>Sotib olingan</th>
+                  <th>Amal qilish muddati</th>
+                </tr>
+              </thead>
+              <tbody id="billing-history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT BUCKET -->
+  <div class="modal-backdrop" id="modal-bucket">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-bucket-title">🪣 Yangi Bucket yaratish</h3>
+        <button class="modal-close" data-close-modal="modal-bucket">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-chips" id="bucket-presets">
+          <button type="button" class="preset-chip" data-preset-name="Mening rasmlarim" data-preset-icon="🖼️" data-preset-color="#6366f1">🖼️ Mening rasmlarim</button>
+          <button type="button" class="preset-chip" data-preset-name="Mening fayllarim" data-preset-icon="📁" data-preset-color="#06b6d4">📁 Mening fayllarim</button>
+          <button type="button" class="preset-chip" data-preset-name="Muhim hujjatlar" data-preset-icon="📄" data-preset-color="#10b981">📄 Muhim hujjatlar</button>
+          <button type="button" class="preset-chip" data-preset-name="Videolarim" data-preset-icon="🎬" data-preset-color="#f59e0b">🎬 Videolarim</button>
+          <button type="button" class="preset-chip" data-preset-name="Shaxsiy arxiv" data-preset-icon="🔐" data-preset-color="#a855f7">🔐 Shaxsiy arxiv</button>
+        </div>
+
+        <form id="form-bucket">
+          <input type="hidden" id="bucket-edit-id" />
+          <div class="form-group">
+            <label class="form-label" for="bucket-name">Bucket nomi (shifrlanadi)</label>
+            <input type="text" id="bucket-name" class="form-input" placeholder="Masalan: Mening rasmlarim" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bucket-desc">Bucket tavsifi (ixtiyoriy)</label>
+            <input type="text" id="bucket-desc" class="form-input" placeholder="Bu bucketda nimalar saqlanadi?" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ikonka</label>
+            <div class="preset-chips" id="bucket-icon-picker">
+              <button type="button" class="preset-chip active" data-icon="📁">📁</button>
+              <button type="button" class="preset-chip" data-icon="🖼️">🖼️</button>
+              <button type="button" class="preset-chip" data-icon="📄">📄</button>
+              <button type="button" class="preset-chip" data-icon="🎬">🎬</button>
+              <button type="button" class="preset-chip" data-icon="🎵">🎵</button>
+              <button type="button" class="preset-chip" data-icon="🔐">🔐</button>
+              <button type="button" class="preset-chip" data-icon="💼">💼</button>
+              <button type="button" class="preset-chip" data-icon="📦">📦</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rang</label>
+            <div class="color-swatches" id="bucket-color-picker">
+              <button type="button" class="color-swatch active" data-color="#6366f1" style="background:#6366f1;"></button>
+              <button type="button" class="color-swatch" data-color="#06b6d4" style="background:#06b6d4;"></button>
+              <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981;"></button>
+              <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b;"></button>
+              <button type="button" class="color-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
+              <button type="button" class="color-swatch" data-color="#f43f5e" style="background:#f43f5e;"></button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-save-bucket">Saqlash</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UPLOAD ENCRYPTED FILE WITH DESCRIPTION -->
+  <div class="modal-backdrop" id="modal-upload">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⬆️ Shifrlangan fayl yuklash</h3>
+        <button class="modal-close" data-close-modal="modal-upload">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info" style="font-size:0.82rem;">
+          <span>🔒</span>
+          <span>Fayl, uning nomi va tavsifi yuklanishidan oldin brauzeringizda <strong>AES-256-GCM</strong> bilan shifrlanadi.</span>
+        </div>
+        <div id="upload-error" class="alert alert-error hidden"></div>
+        <form id="form-upload">
+          <div class="form-group">
+            <label class="form-label" for="upload-bucket">Qaysi bucketga yuklansin?</label>
+            <select id="upload-bucket" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="upload-file">Faylni tanlang</label>
+            <input type="file" id="upload-file" class="form-input" required />
+            <div class="form-hint" id="upload-file-hint"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="upload-desc">Fayl tavsifi (ma'lumot haqida izoh)</label>
+            <textarea id="upload-desc" class="form-textarea" placeholder="Masalan: 2026-yil yozgi sayohat rasmi yoki diplom nusxasi..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-submit-upload">
+            🔐 Shifrlash va Bulutga yuklash
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT FILE METADATA / DESCRIPTION -->
+  <div class="modal-backdrop" id="modal-edit-file">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✏️ Fayl ma'lumotlarini tahrirlash</h3>
+        <button class="modal-close" data-close-modal="modal-edit-file">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-edit-file">
+          <input type="hidden" id="edit-file-id" />
+          <div class="form-group">
+            <label class="form-label" for="edit-file-name">Fayl nomi</label>
+            <input type="text" id="edit-file-name" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-file-bucket">Bucket</label>
+            <select id="edit-file-bucket" class="form-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-file-desc">Tavsif</label>
+            <textarea id="edit-file-desc" class="form-textarea" placeholder="Fayl uchun batafsil tavsif yozing..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-save-edit-file">
+            Shifrlab saqlash
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PREVIEW DECRYPTED FILE -->
+  <div class="modal-backdrop" id="modal-preview">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="preview-title">👁️ Faylni ko'rish</h3>
+        <button class="modal-close" data-close-modal="modal-preview">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="preview-body" class="preview-container"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-preview">Yopish</button>
+        <button type="button" class="btn btn-primary" id="btn-preview-download">⬇️ Yuklab olish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHECKOUT STORAGE PLAN -->
+  <div class="modal-backdrop" id="modal-checkout">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💳 Xotira tarifini sotib olish</h3>
+        <button class="modal-close" data-close-modal="modal-checkout">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="checkout-plan-summary" class="alert alert-info"></div>
+        <div id="checkout-error" class="alert alert-error hidden"></div>
+        <form id="form-checkout">
+          <input type="hidden" id="checkout-plan-id" />
+          <div class="form-group">
+            <label class="form-label" for="checkout-method">To'lov tizimi</label>
+            <select id="checkout-method" class="form-select">
+              <option value="Uzcard">Uzcard</option>
+              <option value="Humo">Humo</option>
+              <option value="Visa">Visa</option>
+              <option value="Mastercard">Mastercard</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="checkout-card">Karta raqami</label>
+            <input type="text" id="checkout-card" class="form-input" placeholder="8600 1234 5678 9012" maxlength="19" required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label" for="checkout-exp">Amal qilish muddati</label>
+              <input type="text" id="checkout-exp" class="form-input" placeholder="12/29" maxlength="5" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="checkout-cvv">CVV / Kod</label>
+              <input type="password" id="checkout-cvv" class="form-input" placeholder="•••" maxlength="4" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-emerald" style="width:100%;" id="btn-confirm-checkout">
+            To'lovni tasdiqlash va xotirani faollashtirish
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UNLOCK VAULT KEY (If sessionStorage cleared on new tab) -->
+  <div class="modal-backdrop" id="modal-unlock">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔐 Shifrlangan xotirani ochish</h3>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          <span>🛡️</span>
+          <span>Zero-Knowledge xavfsizligi sababli maxfiy kalitingiz serverda saqlanmaydi. Fayllaringizni ko'rish uchun parolingizni kiriting.</span>
+        </div>
+        <div id="unlock-error" class="alert alert-error hidden"></div>
+        <form id="form-unlock">
+          <div class="form-group">
+            <label class="form-label" for="unlock-password">Hisob paroli</label>
+            <input type="password" id="unlock-password" class="form-input" placeholder="Parolingizni kiriting" required />
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;" id="btn-submit-unlock">Kalitni ochish</button>
+            <button type="button" class="btn btn-secondary" id="btn-unlock-logout">Chiqish</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/crypto-client.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
