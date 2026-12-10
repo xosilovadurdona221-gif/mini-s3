@@ -30,6 +30,6 @@ Amazon S3 arxitekturasi asosida yaratilgan zamonaviy, zero-knowledge shifrlangan
 npm start
 ```
 
-- Foydalanuvchi bosh sahifasi: `http://127.0.0.1:3000`
-- Foydalanuvchi shaxsiy kabineti: `http://127.0.0.1:3000/dashboard`
-- Alohida Admin Panel: `http://127.0.0.1:3000/admin`
+-- Foydalanuvchi bosh sahifasi: [https://mini-s3.onrender.com](https://mini-s3.onrender.com)
+- Foydalanuvchi shaxsiy kabineti: [https://mini-s3.onrender.com/dashboard](https://mini-s3.onrender.com/dashboard)
+- Alohida Admin Panel: [https://mini-s3.onrender.com/admin](https://mini-s3.onrender.com/admin)
