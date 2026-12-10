@@ -4,6 +4,26 @@
   const { apiRequest, formatBytes, formatDate, formatShortDate, escapeHtml, showToast } = window.BulutAPI;
   const BulutCrypto = window.BulutCrypto;
 
+  const MAX_SINGLE_FILE_BYTES = 500 * 1024 * 1024; // 500 MB limit
+  const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000; // 3 kunlik bepul muddat
+
+  function isTrialExpired() {
+    const q = state.quota || {};
+    const u = state.user || {};
+    const hasPaidPlan = Number(q.monthlyBytes || 0) > 0 || Number(q.permanentBytes || 0) > 0;
+    if (hasPaidPlan) return false;
+    if (q.bonusActive === false) return true;
+
+    const regStr = u.createdAt || u.created_at;
+    if (regStr) {
+      const regTime = new Date(regStr).getTime();
+      if (Number.isFinite(regTime) && Date.now() - regTime > THREE_DAYS_MS) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   const state = {
     user: null,
     vaultKey: null,
@@ -177,7 +197,7 @@
 
     // Welcome 500MB bonus banner
     const bonusBanner = document.getElementById('welcome-bonus-banner');
-    if (!u.bonusNoticeSeen && q.bonusActive) {
+    if (!u.bonusNoticeSeen && q.bonusActive && !isTrialExpired()) {
       bonusBanner.classList.remove('hidden');
       document.getElementById('welcome-bonus-text').textContent =
         `500 MB bepul bonus xotirangiz ${formatShortDate(q.bonusExpiresAt)} gacha (${q.bonusDaysRemaining} kun) faol. Hoziroq birinchi bucket yaratib fayllaringizni xavfsiz saqlang!`;
@@ -195,11 +215,11 @@
     document.getElementById('kpi-free').textContent = formatBytes(q.freeBytes);
     document.getElementById('kpi-free-sub').textContent = `${(100 - q.usedPercent).toFixed(1)}% bo'sh joy mavjud`;
 
-    if (q.bonusActive) {
-      document.getElementById('kpi-bonus').textContent = '500 MB Faol';
+    if (q.bonusActive && !isTrialExpired()) {
+      document.getElementById('kpi-bonus').textContent = '500 MB Faol (3 kun)';
       document.getElementById('kpi-bonus-sub').textContent = `${q.bonusDaysRemaining} kun qoldi (${formatShortDate(q.bonusExpiresAt)})`;
     } else {
-      document.getElementById('kpi-bonus').textContent = 'Muddati tugagan';
+      document.getElementById('kpi-bonus').textContent = '3 kunlik muddat tugagan';
       document.getElementById('kpi-bonus-sub').textContent = 'Yangi tarif sotib oling';
     }
   }
@@ -663,6 +683,13 @@
 
   // Upload Modal
   function openUploadModal(preselectedFile = null) {
+    // 1. 3 kunlik bepul muddat tugaganini tekshirish
+    if (isTrialExpired()) {
+      showToast("⏳ 3 kunlik bepul muddatingiz tugagan! Fayl yuklash uchun tarif sotib oling.", 'error');
+      switchView('billing');
+      return;
+    }
+
     if (state.buckets.length === 0) {
       showToast('Avval kamida bitta bucket yarating (masalan: Mening fayllarim)', 'warning');
       openBucketModal();
@@ -679,14 +706,19 @@
     const fileInput = document.getElementById('upload-file');
     fileInput.value = '';
     const hint = document.getElementById('upload-file-hint');
-    hint.textContent = `Bo'sh joy: ${formatBytes(state.quota.freeBytes)}`;
+    hint.textContent = `Bo'sh joy: ${formatBytes(state.quota.freeBytes)} • Maksimal fayl hajmi: 500 MB`;
     hint.className = 'form-hint';
 
     if (preselectedFile) {
       const dt = new DataTransfer();
       dt.items.add(preselectedFile);
       fileInput.files = dt.files;
-      hint.textContent = `Tanlandi: ${preselectedFile.name} (${formatBytes(preselectedFile.size)}) • Bo'sh joy: ${formatBytes(state.quota.freeBytes)}`;
+      const tooBig = preselectedFile.size > MAX_SINGLE_FILE_BYTES;
+      const fits = !tooBig && preselectedFile.size <= state.quota.freeBytes;
+      hint.textContent = tooBig
+        ? `❌ Xatolik: ${preselectedFile.name} (${formatBytes(preselectedFile.size)}) 500 MB limitdan katta!`
+        : `Tanlandi: ${preselectedFile.name} (${formatBytes(preselectedFile.size)}) • Bo'sh joy: ${formatBytes(state.quota.freeBytes)}`;
+      hint.className = `form-hint ${fits ? 'ok' : 'err'}`;
     }
 
     openModal('modal-upload');
@@ -699,6 +731,11 @@
     const f = e.target.files[0];
     const hint = document.getElementById('upload-file-hint');
     if (!f) return;
+    if (f.size > MAX_SINGLE_FILE_BYTES) {
+      hint.textContent = `❌ Fayl hajmi (${formatBytes(f.size)}) 500 MB dan katta! Qabul qilinmaydi.`;
+      hint.className = 'form-hint err';
+      return;
+    }
     const fits = f.size <= state.quota.freeBytes;
     hint.textContent = `Tanlandi: ${f.name} (${formatBytes(f.size)}) — ${fits ? "Joy yetarli ✓" : "Xotira yetarli emas!"}`;
     hint.className = `form-hint ${fits ? 'ok' : 'err'}`;
@@ -724,6 +761,13 @@
     const errBox = document.getElementById('upload-error');
     errBox.classList.add('hidden');
 
+    // 1. 3 kunlik bepul muddat tekshiruvi
+    if (isTrialExpired()) {
+      errBox.textContent = "⏳ 3 kunlik bepul sinov muddatingiz tugadi! Kech qolganingiz sababli fayl qabul qilinmaydi. Davom etish uchun tarif sotib oling.";
+      errBox.classList.remove('hidden');
+      return;
+    }
+
     const bucketId = document.getElementById('upload-bucket').value;
     const fileInput = document.getElementById('upload-file');
     const file = fileInput.files[0];
@@ -731,6 +775,13 @@
 
     if (!file) {
       errBox.textContent = 'Yuklash uchun fayl tanlang';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    // 2. 500 MB dan katta faylni qabul qilmaslik
+    if (file.size > MAX_SINGLE_FILE_BYTES) {
+      errBox.textContent = `❌ Fayl hajmi (${formatBytes(file.size)}) ruxsat etilgan 500 MB limitdan katta! Tizim 500 MB dan katta fayllarni qabul qilmaydi.`;
       errBox.classList.remove('hidden');
       return;
     }

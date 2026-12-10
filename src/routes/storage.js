@@ -8,7 +8,23 @@ const { generateId } = require('../crypto');
 const { calculateUserQuota } = require('../pricing');
 const { getAuthenticatedUser, sendJson, readJsonBody } = require('../auth');
 
-const MAX_UPLOAD_BYTES = 250 * 1024 * 1024; // 250 MB single object limit
+const MAX_UPLOAD_BYTES = 500 * 1024 * 1024; // 500 MB single object limit
+const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000; // 3 kunlik bepul muddat
+
+function isFreeTrialExpired(user, quota) {
+  const hasPaidPlan = Number(quota.monthlyBytes || 0) > 0 || Number(quota.permanentBytes || 0) > 0;
+  if (hasPaidPlan) return false;
+
+  if (quota.bonusActive === false) return true;
+
+  if (user.created_at) {
+    const regTime = new Date(user.created_at).getTime();
+    if (Number.isFinite(regTime) && Date.now() - regTime > THREE_DAYS_MS) {
+      return true;
+    }
+  }
+  return false;
+}
 
 async function handleStorageRoutes(db, req, res, pathname) {
   if (!pathname.startsWith('/api/storage')) return false;
@@ -179,6 +195,16 @@ async function handleStorageRoutes(db, req, res, pathname) {
       return sendJson(res, 404, { error: 'Bucket topilmadi' });
     }
 
+    const quota = calculateUserQuota(db, user.id);
+
+    // 1. 3 kunlik bepul muddat tekshiruvi
+    if (isFreeTrialExpired(user, quota)) {
+      return sendJson(res, 403, {
+        error: "⏳ 3 kunlik bepul sinov muddatingiz tugadi! Kech qolganingiz sababli fayl qabul qilinmaydi. Davom etish uchun tarif sotib oling.",
+        quota,
+      });
+    }
+
     const metaHeader = req.headers['x-object-meta'];
     if (!metaHeader) {
       return sendJson(res, 400, { error: 'Shifrlangan metadata yetishmayapti' });
@@ -212,13 +238,13 @@ async function handleStorageRoutes(db, req, res, pathname) {
       return sendJson(res, 400, { error: "Fayl hajmi noto'g'ri" });
     }
 
+    // 2. 500 MB dan katta faylni qabul qilmaslik
     if (reportedSize > MAX_UPLOAD_BYTES) {
       return sendJson(res, 413, {
-        error: "Bitta fayl hajmi 250 MB dan oshmasligi kerak",
+        error: "❌ Fayl hajmi 500 MB dan katta! Tizim 500 MB dan katta fayllarni qabul qilmaydi.",
       });
     }
 
-    const quota = calculateUserQuota(db, user.id);
     if (reportedSize > quota.freeBytes) {
       return sendJson(res, 403, {
         error:
@@ -273,7 +299,7 @@ async function handleStorageRoutes(db, req, res, pathname) {
         // ignore
       }
       if (err.message === 'QUOTA_OR_LIMIT_EXCEEDED') {
-        return sendJson(res, 403, { error: "Xotira kvotasi yoki fayl hajmi chegarasidan oshib ketdi" });
+        return sendJson(res, 403, { error: "Xotira kvotasi yoki 500 MB fayl hajmi chegarasidan oshib ketdi" });
       }
       return sendJson(res, 500, { error: 'Faylni saqlashda xatolik yuz berdi' });
     }
