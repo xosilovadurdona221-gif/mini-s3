@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BulutS3 — Shifrlangan Bulutli Xotira Tizimi</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <div class="bg-mesh">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- Header (Top-right Login & Register buttons — zero admin links) -->
+  <header class="landing-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            <rect x="9" y="12" width="6" height="4.5" rx="1"/>
+          </svg>
+        </span>
+        <span>Bulut<em>S3</em></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features">Imkoniyatlar</a>
+        <a href="#security">Zero-Knowledge Himoya</a>
+        <a href="#pricing">Tariflar</a>
+      </nav>
+
+      <div class="header-auth" id="header-auth-area">
+        <button class="btn btn-secondary" id="btn-open-login">Hisobga kirish</button>
+        <button class="btn btn-primary" id="btn-open-register">Ro'yxatdan o'tish</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-pill">
+            <span class="hero-pill-dot"></span>
+            Yangi foydalanuvchilarga 1 oyga 500 MB bepul bonus xotira!
+          </div>
+          <h1>
+            Amazon S3 kabi tezkor va
+            <span class="text-gradient">mutlaqo shifrlangan</span> bulut xotirasi
+          </h1>
+          <p class="hero-desc">
+            BulutS3 — barcha fayllaringiz, rasmlaringiz va hujjatlaringizni maxsus S3 bucketlarda
+            saqlovchi zamonaviy bulut tizimi. Har bir ma'lumot qurilmangizning o'zida
+            <strong>AES-256-GCM</strong> bilan shifrlanadi — hatto tizim administratori ham
+            fayllaringizni ko'ra olmaydi.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="btn-hero-start">
+              Bepul 500 MB bilan boshlash
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <a href="#pricing" class="btn btn-secondary btn-lg">Tariflarni ko'rish</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <strong>500 MB</strong>
+              <span>1 oylik bepul bonus</span>
+            </div>
+            <div class="hero-metric">
+              <strong>AES-256</strong>
+              <span>Zero-Knowledge shifrlash</span>
+            </div>
+            <div class="hero-metric">
+              <strong>$1 dan</strong>
+              <span>Oylik va doimiy tariflar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Interactive Showcase Card -->
+        <div class="vault-showcase">
+          <div class="showcase-top">
+            <div class="window-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="badge badge-emerald">🔒 End-to-End Shifrlangan</span>
+          </div>
+
+          <div class="showcase-chart-row">
+            <div class="mini-donut">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="11"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="url(#heroGrad)" stroke-width="11"
+                  stroke-dasharray="251.3" stroke-dashoffset="168" stroke-linecap="round"/>
+                <defs>
+                  <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#6366f1"/>
+                    <stop offset="100%" stop-color="#06b6d4"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="mini-donut-label">33%<small>band</small></div>
+            </div>
+            <div class="showcase-quota-info">
+              <h4>Xotira holati diagrammasi</h4>
+              <p>Band: <strong>165 MB</strong> &nbsp;•&nbsp; Bo'sh: <strong>335 MB</strong></p>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge badge-amber">Bonus: 500 MB</span>
+                <span class="badge badge-cyan">Doimiy & Oylik</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase-buckets">
+            <div class="showcase-bucket">
+              <div class="showcase-bucket-left">
+                <div class="showcase-icon" style="background:rgba(99,102,241,0.18); color:#818cf8;">🖼️</div>
+                <div>
+                  <strong>Mening rasmlarim</strong>
+                  <span>24 ta shifrlangan obyekt • Tavsiflar bilan</span>
+                </div>
+              </div>
+              <span class="badge badge-primary">84 MB</span>
+            </div>
+
+            <div class="showcase-bucket">
+              <div class="showcase-bucket-left">
+                <div class="showcase-icon" style="background:rgba(6,182,212,0.18); color:#22d3ee;">📁</div>
+                <div>
+                  <strong>Mening fayllarim</strong>
+                  <span>12 ta hujjat • AES-256-GCM</span>
+                </div>
+              </div>
+              <span class="badge badge-cyan">52 MB</span>
+            </div>
+
+            <div class="showcase-bucket">
+              <div class="showcase-bucket-left">
+                <div class="showcase-icon" style="background:rgba(16,185,129,0.18); color:#34d399;">🔐</div>
+                <div>
+                  <strong>Shaxsiy arxiv</strong>
+                  <span>7 ta fayl • Faqat sizda kalit bor</span>
+                </div>
+              </div>
+              <span class="badge badge-emerald">29 MB</span>
+            </div>
+          </div>
+
+          <div class="showcase-lock-bar">
+            <span>🛡️</span>
+            <span>Server va administrator faqat shifrlangan hajmni ko'radi — fayl mazmuni mutlaqo yopiq.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-primary">Nima uchun BulutS3?</span>
+          <h2>S3 arxitekturasi va maksimal qulaylik bir joyda</h2>
+          <p>Fayllaringizni tartibli saqlang, har bir obyektga tavsif yozing va xotira sarfini jonli diagrammalarda kuzating.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(99,102,241,0.16); color:#818cf8;">🪣</div>
+            <h3>Cheksiz S3 Bucketlar</h3>
+            <p>Ma'lumotlaringizni "Mening rasmlarim", "Mening fayllarim", "Loyihalar" kabi alohida rangli bucketlarga ajratib tartibli saqlang.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(16,185,129,0.16); color:#34d399;">🔐</div>
+            <h3>Zero-Knowledge Shifrlash</h3>
+            <p>Barcha fayllar, nomlar va tavsiflar yuklanishidan oldin brauzeringizda AES-256-GCM bilan shifrlanadi. Admin fayllaringizni ko'ra olmaydi.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(6,182,212,0.16); color:#22d3ee;">📊</div>
+            <h3>Jonli Xotira Diagrammasi</h3>
+            <p>Sotib olgan va bonus xotirangizdan qancha qismi band va qancha bo'sh ekanligini interaktiv doiraviy va ustunli diagrammalarda ko'ring.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(245,158,11,0.16); color:#fbbf24;">🎁</div>
+            <h3>500 MB Bepul Bonus</h3>
+            <p>Har bir yangi ro'yxatdan o'tgan foydalanuvchiga 1 oy (30 kun) muddatga 500 MB bepul bulutli xotira avtomatik sovg'a qilinadi.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(168,85,247,0.16); color:#c084fc;">📝</div>
+            <h3>Har bir Fayl uchun Tavsif</h3>
+            <p>Har bir yuklangan ma'lumotga batafsil izoh va tavsif yozing, istalgan vaqtda tahrirlang va tavsif bo'yicha tezkor qidiring.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background:rgba(244,63,94,0.16); color:#fb7185;">💎</div>
+            <h3>Oylik yoki Doimiy Tariflar</h3>
+            <p>Hamyonbop oylik to'lov yoki bir marta to'lab umrbod foydalaniladigan doimiy xotira paketlaridan o'zingizga mosini tanlang.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Section -->
+    <section class="section" id="security">
+      <div class="container">
+        <div class="zk-banner">
+          <div style="max-width:740px;">
+            <span class="badge badge-emerald" style="margin-bottom:14px;">🛡️ Kriptografik Kafolat</span>
+            <h2 style="font-size:clamp(1.6rem, 2.8vw, 2.2rem); margin-bottom:10px;">
+              Nega hatto tizim administratori ham fayllaringizni ko'ra olmaydi?
+            </h2>
+            <p style="color:var(--text-secondary);">
+              BulutS3 haqiqiy <strong>Zero-Knowledge</strong> tamoyilida ishlaydi. Maxfiy kalitingiz faqat sizning parolingiz yordamida qurilmangizda ochiladi.
+            </p>
+          </div>
+
+          <div class="zk-steps">
+            <div class="zk-step">
+              <span class="zk-step-num">1</span>
+              <h4>Shaxsiy Shifrlash Kaliti</h4>
+              <p>Ro'yxatdan o'tganda brauzeringiz 256-bitli noyob Vault kalit yaratadi va uni PBKDF2-SHA256 orqali parolingiz bilan qulflaydi.</p>
+            </div>
+            <div class="zk-step">
+              <span class="zk-step-num">2</span>
+              <h4>Yuklashdan oldin Shifrlash</h4>
+              <p>Har bir fayl, uning nomi va tavsifi serverga yuborilishidan avval AES-256-GCM algoritmi bilan shifrlangan bloklarga aylanadi.</p>
+            </div>
+            <div class="zk-step">
+              <span class="zk-step-num">3</span>
+              <h4>To'liq Maxfiylik</h4>
+              <p>Server va Admin panelda faqat foydalanuvchi kvotasi va shifrlangan hajm ko'rinadi — fayl tarkibi, nomi va tavsiflari butunlay yopiq.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-amber">Shaffof Tariflar</span>
+          <h2>Oylik arzonroq yoki umrbod doimiy xotira tanlang</h2>
+          <p>Barcha foydalanuvchilar 500 MB 1 oylik bonus bilan boshlaydi. Xotira kerak bo'lganda istalgan payt kengaytiring.</p>
+        </div>
+
+        <div class="pricing-switch-wrap">
+          <div class="pricing-switch">
+            <button class="switch-tab active" data-plan-type="monthly">
+              <span>📅 Oylik tariflar</span>
+              <span class="badge badge-emerald" style="font-size:0.7rem;">Arzonroq</span>
+            </button>
+            <button class="switch-tab" data-plan-type="permanent">
+              <span>♾️ Doimiy xotira</span>
+              <span class="badge badge-amber" style="font-size:0.7rem;">Umrbod</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pricing-grid" id="landing-pricing-grid">
+          <!-- Dynamically populated from /api/plans -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container footer-inner">
+      <div class="brand" style="font-size:1.05rem;">
+        <span class="brand-mark" style="width:30px;height:30px;border-radius:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </span>
+        <span>Bulut<em>S3</em></span>
+      </div>
+      <div>© 2026 BulutS3 — End-to-End Shifrlangan Bulutli Xotira Tizimi. Barcha huquqlar himoyalangan.</div>
+      <div>
+        <button class="link-inline" id="btn-footer-privacy">Maxfiylik siyosati</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-backdrop" id="modal-login">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Hisobga kirish</h3>
+        <button class="modal-close" data-close-modal="modal-login">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <form id="form-login">
+          <div class="form-group">
+            <label class="form-label" for="login-identifier">Login yoki Email</label>
+            <input type="text" id="login-identifier" class="form-input" placeholder="masalan: azizbek_dev" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Parol</label>
+            <div class="input-with-btn">
+              <input type="password" id="login-password" class="form-input" placeholder="Parolingizni kiriting" required autocomplete="current-password" />
+              <button type="button" class="input-eye-btn" data-toggle-pwd="login-password" title="Ko'rsatish">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;" id="btn-submit-login">
+            Hisobga kirish va shifrlangan xotirani ochish
+          </button>
+        </form>
+        <p style="text-align:center; margin-top:16px; font-size:0.86rem; color:var(--text-secondary);">
+          Hali hisobingiz yo'qmi?
+          <button class="link-inline" id="switch-to-register">Ro'yxatdan o'ting (500 MB bonus)</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER MODAL -->
+  <div class="modal-backdrop" id="modal-register">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Ro'yxatdan o'tish</h3>
+        <button class="modal-close" data-close-modal="modal-register">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-success" style="margin-bottom:16px;">
+          <span>🎁</span>
+          <span>Ro'yxatdan o'tganingiz zahoti <strong>1 oy muddatga 500 MB</strong> bepul bonus xotira hisobingizga qo'shiladi!</span>
+        </div>
+
+        <div id="register-error" class="alert alert-error hidden"></div>
+
+        <form id="form-register" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email manzil</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="name@example.com" required autocomplete="email" />
+            <div class="form-hint" id="hint-email"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-username">Login (bazada mavjud bo'lmagan)</label>
+            <input type="text" id="reg-username" class="form-input" placeholder="masalan: sardor_cloud" required autocomplete="username" />
+            <div class="form-hint" id="hint-username">Faqat lotin harflari, raqamlar va _ . - belgilari (3–32 belgi)</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Parol yaratish</label>
+            <div class="input-with-btn">
+              <input type="password" id="reg-password" class="form-input" placeholder="Kuchli parol kiriting" required autocomplete="new-password" />
+              <button type="button" class="input-eye-btn" data-toggle-pwd="reg-password" title="Ko'rsatish">👁️</button>
+            </div>
+            <div class="pwd-rules" id="pwd-rules">
+              <div class="pwd-rule" data-rule="length"><span class="pwd-rule-dot">✓</span>Kamida 8 ta belgi</div>
+              <div class="pwd-rule" data-rule="upper"><span class="pwd-rule-dot">✓</span>Katta harf (A-Z)</div>
+              <div class="pwd-rule" data-rule="lower"><span class="pwd-rule-dot">✓</span>Kichik harf (a-z)</div>
+              <div class="pwd-rule" data-rule="digit"><span class="pwd-rule-dot">✓</span>Raqam (0-9)</div>
+              <div class="pwd-rule" data-rule="special" style="grid-column: 1 / -1;"><span class="pwd-rule-dot">✓</span>Kamida bitta maxsus belgi (!@#$%^&*...)</div>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="reg-privacy" />
+            <label for="reg-privacy" style="cursor:pointer;">
+              Men xizmat ko'rsatuvchi va foydalanuvchi o'rtasidagi
+              <button type="button" class="link-inline" id="btn-open-privacy">Maxfiylik siyosati va Foydalanish shartlari</button>ni
+              o'qib chiqdim va barcha bandlarga rozilik bildiraman.
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-submit-register">
+            Hisob yaratish va 500 MB bonus olish
+          </button>
+        </form>
+
+        <p style="text-align:center; margin-top:16px; font-size:0.86rem; color:var(--text-secondary);">
+          Allaqachon hisobingiz bormi?
+          <button class="link-inline" id="switch-to-login">Hisobga kirish</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY POLICY & TERMS MODAL -->
+  <div class="modal-backdrop" id="modal-privacy">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>📜 Maxfiylik siyosati va Foydalanuvchi shartnomasi</h3>
+        <button class="modal-close" data-close-modal="modal-privacy">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="policy-content">
+          <div class="alert alert-info" style="margin-bottom:4px;">
+            <span>🔒</span>
+            <span>Ushbu shartnoma <strong>BulutS3</strong> xizmat ko'rsatuvchisi va foydalanuvchi o'rtasida tuziladi.</span>
+          </div>
+
+          <div>
+            <h4>1. Zero-Knowledge shifrlash va ma'lumotlar maxfiyligi</h4>
+            <p>
+              Foydalanuvchi tomonidan BulutS3 bulutli xotirasiga yuklanadigan barcha fayllar, ularning
+              nomlari, tavsiflari hamda bucket nomlari foydalanuvchi qurilmasida <strong>AES-256-GCM</strong>
+              standarti bo'yicha shifrlanadi. Shifrlash kaliti faqat foydalanuvchining paroli yordamida
+              ochiladi. Xizmat ko'rsatuvchi va tizim administratori foydalanuvchi fayllarini ko'rish,
+              o'qish yoki shifrdan chiqarish texnik imkoniyatiga ega emas.
+            </p>
+          </div>
+
+          <div>
+            <h4>2. Administrator ko'ra oladigan texnik ma'lumotlar</h4>
+            <p>
+              Xizmat sifatini ta'minlash va xotira kvotalarini boshqarish maqsadida tizim administratori
+              faqat hisobga oid umumiy texnik ma'lumotlarni — login, email, ro'yxatdan o'tgan sana,
+              ajratilgan bonus/oylik/doimiy xotira hajmi hamda band qilingan baytlar miqdorini ko'ra oladi.
+            </p>
+          </div>
+
+          <div>
+            <h4>3. 500 MB bepul bonus xotira shartlari</h4>
+            <p>
+              Har bir yangi ro'yxatdan o'tgan foydalanuvchiga <strong>30 kun (1 oy)</strong> muddatga
+              <strong>500 MB</strong> bepul bulutli xotira bonus sifatida taqdim etiladi. Bonus muddati
+              tugagandan so'ng foydalanuvchi oylik yoki doimiy tariflardan birini xarid qilib xotirasini
+              kengaytirishi mumkin.
+            </p>
+          </div>
+
+          <div>
+            <h4>4. Oylik va Doimiy xotira tariflari</h4>
+            <p>
+              Oylik tariflar (1 GB – $1, 5 GB – $4, 10 GB – $7, 25 GB – $15, 50 GB – $25) xarid qilingan
+              kundan boshlab 30 kun davomida amal qiladi. Doimiy tariflar (1 GB – $4, 5 GB – $15, 10 GB – $25,
+              25 GB – $45, 50 GB – $75) bir martalik to'lov asosida muddatsiz (umrbod) taqdim etiladi.
+            </p>
+          </div>
+
+          <div>
+            <h4>5. Parol xavfsizligi va javobgarlik</h4>
+            <p>
+              Zero-Knowledge shifrlash tufayli parolingiz serverda ochiq holda saqlanmaydi. Foydalanuvchi
+              o'z parolini maxfiy va xavfsiz saqlash uchun mas'uldir. Shuningdek, bulutda qonunga zid
+              materiallarni saqlamaslik majburiyatini oladi.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-privacy">Yopish</button>
+        <button type="button" class="btn btn-emerald" id="btn-accept-privacy">
+          ✓ O'qib chiqdim va roziman
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/crypto-client.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/landing.js"></script>
+</body>
+</html>

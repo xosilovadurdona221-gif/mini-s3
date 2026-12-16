@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BulutS3 — Admin Boshqaruv Paneli</title>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f8fafc; }
+    header { background: #1e293b; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+    .stat-label { font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+    .stat-value { font-size: 24px; font-weight: bold; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="font-size: 20px; font-weight: bold; color: #f59e0b;">🛡️ BulutS3 — Admin Panel</div>
+  <a href="/dashboard.html" style="color: #38bdf8; text-decoration: none; font-size: 14px;">← Kabinetga qaytish</a>
+</header>
+
+<div class="container">
+  <div class="grid">
+    <div class="stat-box">
+      <div class="stat-label">💾 Server umumiy xotirasi</div>
+      <div class="stat-value" id="statTotalMB" style="color:#38bdf8;">10240 MB</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-label">👥 Ro‘yxatdan o‘tgan foydalanuvchilar</div>
+      <div class="stat-value" id="statUsersCount">0 ta</div>
+    </div>
+
+    <div class="stat-box" style="border-color:#f59e0b;">
+      <div class="stat-label">🎁 Band qilingan bonus (500 MB × user)</div>
+      <div class="stat-value" id="statReservedMB" style="color:#f59e0b;">-0 MB</div>
+      <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Ishlatsa ham, ishlatmasa ham umumiy xotiradan ayirilgan</div>
+    </div>
+
+    <div class="stat-box" style="border-color:#4ade80;">
+      <div class="stat-label">✅ Serverda qolgan bo‘sh xotira</div>
+      <div class="stat-value" id="statRemainingMB" style="color:#4ade80;">10240 MB</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Foydalanuvchilar va ularning band qilingan 500 MB kvotalari</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Ism</th>
+          <th>Email</th>
+          <th>Tarif</th>
+          <th>Umumiy xotiradan ayirilgan kvota</th>
+        </tr>
+      </thead>
+      <tbody id="adminUsersTable">
+        <tr><td colspan="4" style="text-align:center; color:#94a3b8;">Yuklanmoqda...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+async function loadAdminStats() {
+  const res = await fetch('/api/admin/stats');
+  const data = await res.json();
+
+  document.getElementById('statTotalMB').innerText = `${data.totalServerMB} MB`;
+  document.getElementById('statUsersCount').innerText = `${data.usersCount} ta`;
+  document.getElementById('statReservedMB').innerText = `-${data.reservedBonusMB} MB`;
+  document.getElementById('statRemainingMB').innerText = `${data.remainingFreeMB} MB`;
+
+  const tbody = document.getElementById('adminUsersTable');
+  if (!data.users || !data.users.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Foydalanuvchilar yo‘q</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.users.map(u => `
+    <tr>
+      <td>${u.name}</td>
+      <td>${u.email}</td>
+      <td>${u.plan}</td>
+      <td style="color:#f59e0b; font-weight:bold;">-500 MB (524,288,000 bayt)</td>
+    </tr>
+  `).join('');
+}
+
+loadAdminStats();
+</script>
+</body>
+</html>
