@@ -26,7 +26,8 @@ Amazon S3 arxitekturasi asosida yaratilgan zamonaviy, zero-knowledge shifrlangan
 ```bash
 npm start
 ```
+-- Foydalanuvchi bosh sahifasi: [https://mini-s3-1.onrender.com](https://mini-s3-1.onrender.com)
 
--- Foydalanuvchi bosh sahifasi: [https://mini-s3.onrender.com](https://mini-s3.onrender.com)
-- Foydalanuvchi shaxsiy kabineti: [https://mini-s3.onrender.com/dashboard](https://mini-s3.onrender.com/dashboard)
-- Alohida Admin Panel: [https://mini-s3.onrender.com/admin](https://mini-s3.onrender.com/admin)
+* Foydalanuvchi shaxsiy kabineti: [https://mini-s3-1.onrender.com/dashboard](https://mini-s3-1.onrender.com/dashboard)
+
+* Alohida Admin Panel: [https://mini-s3-1.onrender.com/admin](https://mini-s3-1.onrender.com/admin)
