@@ -1,263 +1,79 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BulutS3 — Shifrlangan Bulutli Xotira</title>
-  <link rel="stylesheet" href="/css/main.css" />
-  <link rel="stylesheet" href="/css/dashboard.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BulutS3 — Shaxsiy Kabinet</title>
   <style>
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(4px);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-overlay.active { display: flex; }
-    .modal-card {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 480px;
-      padding: 24px;
-      color: #f8fafc;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .modal-header h3 { margin: 0; font-size: 18px; color: #f8fafc; }
-    .close-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #94a3b8;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .enc-banner {
-      background: #131c31;
-      border: 1px solid #1e3a8a;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-      line-height: 1.45;
-    }
-    .form-group { margin-bottom: 14px; }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #e2e8f0;
-      margin-bottom: 6px;
-    }
-    .form-control {
-      width: 100%;
-      background: #090d16;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      box-sizing: border-box;
-    }
-    .submit-upload-btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      color: #fff;
-      background: linear-gradient(90deg, #2563eb, #0891b2);
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    .submit-upload-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 24px;
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .layout {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 20px;
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
-    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
-    .panel {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .bucket-row {
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: #1e293b;
-      margin-bottom: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13.5px;
-      border: 1px solid transparent;
-    }
-    .bucket-row.active { border-color: #38bdf8; background: #172554; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { padding: 11px 10px; border-bottom: 1px solid #1e293b; text-align: left; }
-    th { color: #94a3b8; font-size: 12px; }
-    .btn-primary {
-      background: #0284c7;
-      color: #fff;
-      border: none;
-      padding: 9px 15px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-danger {
-      background: #dc2626;
-      color: #fff;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-    .btn-dl {
-      background: #10b981;
-      color: #022c22;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 12px;
-      text-decoration: none;
-    }
+    body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f8fafc; }
+    header { background: #1e293b; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .upload-zone { border: 2px dashed #38bdf8; border-radius: 12px; padding: 30px; text-align: center; background: #0f172a; }
+    .btn { background: #0284c7; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn:hover { background: #0369a1; }
+    .btn-danger { background: #dc2626; padding: 6px 12px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-size: 13px; }
   </style>
 </head>
-<body style="margin:0; background:#090d16; color:#f8fafc; font-family:'Segoe UI',sans-serif;">
+<body>
 
-  <header class="top-bar">
-    <div>
-      <strong style="font-size:19px; color:#38bdf8;">☁️ BulutS3 — Shifrlangan Bulutli Xotira</strong>
-      <div style="font-size:12px; color:#94a3b8;">Bo'sh joy: <span id="freeSpaceLabel">500 MB</span> • Maksimal fayl: 500 MB</div>
-    </div>
-    <div style="display:flex; gap:10px; align-items:center;">
-      <span id="userGreeting" style="font-size:13px; color:#cbd5e1;"></span>
-      <button class="btn-primary" onclick="openUploadModal()">⬆️ Fayl yuklash</button>
-      <button onclick="logoutUser()" style="background:#334155; color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer;">Chiqish</button>
-    </div>
-  </header>
+<header>
+  <div style="font-size: 20px; font-weight: bold; color: #38bdf8;">☁️ BulutS3 Console</div>
+  <div>
+    <span id="userEmailDisplay" style="margin-right: 16px; color: #cbd5e1;"></span>
+    <button class="btn" style="background:#334155;" onclick="logout()">Chiqish</button>
+  </div>
+</header>
 
-  <main class="layout">
-    <aside class="panel">
-      <h3 style="margin-top:0; font-size:15px; color:#38bdf8;">🪣 Bucketlar</h3>
-      <div style="display:flex; gap:6px; margin-bottom:14px;">
-        <input type="text" id="newBucketInput" class="form-control" placeholder="Yangi bucket nomi..." />
-        <button class="btn-primary" onclick="createNewBucket()">+</button>
-      </div>
-      <div id="bucketsContainer"></div>
-    </aside>
-
-    <section class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="margin:0; font-size:16px;">📂 Tanlangan bucket: <span id="currentBucketTitle" style="color:#38bdf8;">Mening rasmlarim</span></h3>
-        <button class="btn-primary" onclick="openUploadModal()">+ Yangi fayl</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Fayl nomi</th>
-              <th>Tavsif</th>
-              <th>Hajmi</th>
-              <th>Holat</th>
-              <th>Amallar</th>
-            </tr>
-          </thead>
-          <tbody id="filesTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- FAYL YUKLASH MODALI -->
-  <div id="uploadModal" class="modal-overlay">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>⬆️ Shifrlangan fayl yuklash</h3>
-        <button class="close-btn" onclick="closeUploadModal()">✕</button>
-      </div>
-
-      <div class="enc-banner">
-        🔒 Fayl, uning nomi va tavsifi yuklanishidan oldin brauzeringizda <b>AES-256-GCM</b> bilan shifrlanadi (katta videolar oqimli rejimda tezkor yuklanadi).
-      </div>
-
-      <form id="uploadForm">
-        <div class="form-group">
-          <label for="uploadBucketSelect">Qaysi bucketga yuklansin?</label>
-          <select id="uploadBucketSelect" class="form-control"></select>
-        </div>
-
-        <div class="form-group">
-          <label for="uploadFileInput">Faylni tanlang</label>
-          <input type="file" id="uploadFileInput" class="form-control" />
-          <div id="fileStatusHint" style="font-size:12px; color:#94a3b8; margin-top:6px;">
-            Bo'sh joy: 500 MB • Maksimal fayl hajmi: 500 MB
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="uploadDescInput">Fayl tavsifi (ma'lumot haqida izoh)</label>
-          <textarea id="uploadDescInput" class="form-control" rows="3" placeholder="Masalan: 2026-yil yozgi sayohat rasmi yoki video..."></textarea>
-        </div>
-
-        <button type="submit" id="uploadSubmitBtn" class="submit-upload-btn" disabled>
-          Avval faylni tanlang
-        </button>
-      </form>
+<div class="container">
+  <div class="card">
+    <h2 style="margin-top:0;">📤 Yangi fayl yuklash (Maksimal 500 MB)</h2>
+    <div class="upload-zone">
+      <input type="file" id="fileInput" style="margin-bottom: 16px; color: #cbd5e1;"><br>
+      <button class="btn" id="uploadBtn" onclick="startUpload()">Bulutga Yuklash</button>
+      <p style="font-size: 12px; color: #94a3b8; margin-top: 10px;">
+        Fayl yuklanayotganda foiz (%) pastki o‘ng burchakda va brauzer sarlavhasida ko‘rinib turadi.
+      </p>
     </div>
   </div>
 
-  <!-- Orqa fonda yuklanishni ko'rsatuvchi suzuvchi oyna (Background Upload Toast) -->
-  <div id="bgUploadBox" style="display:none; position:fixed; bottom:20px; right:20px; width:320px; background:#1e293b; color:#f8fafc; border:1px solid #38bdf8; border-radius:12px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,0.5); z-index:9999; font-family:sans-serif;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <strong id="bgUploadTitle" style="font-size:14px; color:#38bdf8;">⏳ Orqa fonda yuklanmoqda...</strong>
-      <span id="bgUploadPercent" style="font-size:13px; font-weight:bold;">0%</span>
-    </div>
-    <div id="bgUploadFileName" style="font-size:12px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:8px;">fayl</div>
-    <div style="width:100%; background:#0f172a; border-radius:6px; height:8px; overflow:hidden;">
-      <div id="bgUploadBar" style="width:0%; height:100%; background:#38bdf8; transition:width 0.2s;"></div>
-    </div>
-    <div style="font-size:11px; color:#94a3b8; margin-top:6px;">Boshqa oynaga o'tsangiz ham yuklash davom etadi</div>
+  <div class="card">
+    <h2 style="margin-top:0;">📁 Mening fayllarim (S3 Bucket)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Fayl nomi</th>
+          <th>Hajmi</th>
+          <th>Yuklangan sana</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody id="filesTableBody">
+        <tr><td colspan="4" style="text-align:center; color:#94a3b8;">Yuklanmoqda...</td></tr>
+      </tbody>
+    </table>
   </div>
+</div>
 
-  <script src="/js/dashboard.js"></script>
+<!-- Orqa fonda yuklanish va jonli foizni ko'rsatuvchi suzuvchi oyna -->
+<div id="bgUploadBox" style="display:none; position:fixed; bottom:20px; right:20px; width:340px; background:#1e293b; color:#f8fafc; border:1px solid #38bdf8; border-radius:12px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,0.6); z-index:9999;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <strong id="bgUploadTitle" style="font-size:14px; color:#38bdf8;">⏳ Yuklanmoqda...</strong>
+    <span id="bgUploadPercent" style="font-size:18px; font-weight:bold; color:#38bdf8;">0%</span>
+  </div>
+  <div id="bgUploadFileName" style="font-size:12px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:8px;">fayl</div>
+  <div style="width:100%; background:#0f172a; border-radius:6px; height:12px; overflow:hidden;">
+    <div id="bgUploadBar" style="width:0%; height:100%; background:#38bdf8; transition:width 0.15s;"></div>
+  </div>
+  <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8; margin-top:6px;">
+    <span id="bgUploadSizeInfo">0 MB / 0 MB</span>
+    <span>Orqa fonda ishlamoqda</span>
+  </div>
+</div>
+
+<script src="/js/dashboard.js"></script>
 </body>
 </html>
