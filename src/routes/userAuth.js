@@ -8,6 +8,7 @@ const {
   validateUsername,
 } = require('../crypto');
 const { BONUS_BYTES, BONUS_DAYS, calculateUserQuota } = require('../pricing');
+const { getServerCapacity } = require('../db');
 const {
   USER_COOKIE,
   clearSessionCookie,
@@ -101,6 +102,14 @@ async function handleUserAuthRoutes(db, req, res, pathname, query) {
       });
     }
 
+    // 500 MB bonus uchun serverda joy bormi?
+    const capBefore = getServerCapacity(db);
+    if (capBefore.freeBytes < BONUS_BYTES) {
+      return sendJson(res, 507, {
+        error: "Serverda yangi foydalanuvchi uchun 500 MB bo'sh joy qolmadi. Keyinroq urinib ko'ring.",
+      });
+    }
+
     const now = new Date();
     const bonusExpires = new Date(now.getTime() + BONUS_DAYS * 24 * 60 * 60 * 1000);
     const passwordHash = hashPassword(password);
@@ -126,6 +135,18 @@ async function handleUserAuthRoutes(db, req, res, pathname, query) {
       );
 
     const userId = Number(result.lastInsertRowid);
+
+    // Bonusni server xotirasidan ayirish va jurnalga yozish
+    const capAfter = getServerCapacity(db);
+    db.prepare(
+      `INSERT INTO bonus_ledger (user_id, bytes, server_free_before, server_free_after, created_at)
+       VALUES (?, ?, ?, ?, ?)`
+    ).run(userId, BONUS_BYTES, capBefore.freeBytes, capAfter.freeBytes, now.toISOString());
+    const MBf = (b) => (b / 1024 / 1024).toFixed(0);
+    console.log(
+      `[BONUS] ${username}: -${MBf(BONUS_BYTES)} MB | server bo'sh joyi ${MBf(capBefore.freeBytes)} MB -> ${MBf(capAfter.freeBytes)} MB`
+    );
+
     createUserSession(db, res, userId);
 
     const quota = calculateUserQuota(db, userId);

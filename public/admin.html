@@ -49,6 +49,34 @@
     </div>
   </div>
 
+  <div class="card" style="margin-bottom:24px; border-color:#38bdf8;">
+    <h3 style="margin-top:0;">🧮 Bo‘sh joy qanday hisoblanadi?</h3>
+    <div id="capFormula" style="font-family:Consolas,monospace; font-size:15px; background:#0f172a; padding:14px; border-radius:8px; line-height:1.8;">Yuklanmoqda...</div>
+    <div style="height:14px; background:#0f172a; border-radius:7px; overflow:hidden; display:flex; margin-top:14px;">
+      <div id="capBarBonus" style="background:#f59e0b; width:0%"></div>
+      <div id="capBarPlans" style="background:#a78bfa; width:0%"></div>
+      <div id="capBarFree" style="background:#4ade80; width:100%"></div>
+    </div>
+    <div style="font-size:12px; color:#94a3b8; margin-top:8px;">
+      🟧 Bonuslar &nbsp; 🟪 Sotilgan tariflar &nbsp; 🟩 Bo‘sh joy.
+      Har bir yangi foydalanuvchi ro‘yxatdan o‘tganda serverdan avtomatik <b>500 MB</b> ayiriladi.
+      Bonus muddati (30 kun) tugagach, u joy serverga avtomatik qaytadi.
+      Bo‘sh joy 500 MB dan kam qolsa, yangi ro‘yxatdan o‘tish to‘xtatiladi.
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h3 style="margin-top:0;">📜 Bonus ayirish jurnali (har bir ro‘yxatdan o‘tish)</h3>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Vaqt</th><th>Foydalanuvchi</th><th>Ayirildi</th><th>Oldin bo‘sh edi</th><th>Keyin qoldi</th><th>Holat</th></tr>
+      </thead>
+      <tbody id="ledgerTable">
+        <tr><td colspan="7" style="text-align:center; color:#94a3b8;">Yuklanmoqda...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <div class="card">
     <h3 style="margin-top:0;">Foydalanuvchilar va ularning band qilingan 500 MB kvotalari</h3>
     <table>
@@ -68,14 +96,60 @@
 </div>
 
 <script>
+async function adminLogin() {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.95);display:flex;align-items:center;justify-content:center;z-index:99';
+  box.innerHTML = `<form style="background:#1e293b;padding:28px;border-radius:12px;display:flex;flex-direction:column;gap:10px;min-width:280px;color:#fff">
+    <b>🔐 Admin panelga kirish</b>
+    <input name="u" placeholder="Login" required style="padding:9px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff">
+    <input name="p" type="password" placeholder="Parol" required style="padding:9px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff">
+    <span id="admErr" style="color:#ef4444;font-size:13px"></span>
+    <button style="padding:10px;border:none;border-radius:6px;background:#38bdf8;font-weight:bold;cursor:pointer">Kirish</button></form>`;
+  document.body.appendChild(box);
+  box.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: e.target.u.value, password: e.target.p.value }) });
+    if (!r.ok) { box.querySelector('#admErr').textContent = (await r.json()).error; return; }
+    box.remove();
+    loadAdminStats();
+  };
+}
+
 async function loadAdminStats() {
   const res = await fetch('/api/admin/stats');
+  if (res.status === 401) return adminLogin();
   const data = await res.json();
 
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.getElementById('statTotalMB').innerText = `${data.totalServerMB} MB`;
   document.getElementById('statUsersCount').innerText = `${data.usersCount} ta`;
   document.getElementById('statReservedMB').innerText = `-${data.reservedBonusMB} MB`;
   document.getElementById('statRemainingMB').innerText = `${data.remainingFreeMB} MB`;
+
+  document.getElementById('capFormula').innerHTML =
+    `<span style="color:#38bdf8">${data.totalServerMB} MB</span> (umumiy)<br>` +
+    `− <span style="color:#f59e0b">${data.activeBonusUsers} × 500 MB = ${data.reservedBonusMB} MB</span> (faol bonuslar)<br>` +
+    `− <span style="color:#a78bfa">${data.soldPlansMB} MB</span> (sotilgan tariflar)<br>` +
+    `= <b style="color:#4ade80">${data.remainingFreeMB} MB</b> bo‘sh joy`;
+  const pct = (v) => Math.max(0, Math.min(100, (v / data.totalServerMB) * 100)) + '%';
+  document.getElementById('capBarBonus').style.width = pct(data.reservedBonusMB);
+  document.getElementById('capBarPlans').style.width = pct(data.soldPlansMB);
+  document.getElementById('capBarFree').style.width = pct(data.remainingFreeMB);
+
+  const lt = document.getElementById('ledgerTable');
+  lt.innerHTML = (data.ledger || []).length
+    ? data.ledger.map((l) => `
+      <tr>
+        <td>${l.id}</td>
+        <td>${new Date(l.at).toLocaleString('uz-UZ')}</td>
+        <td>${esc(l.username)}</td>
+        <td style="color:#f59e0b; font-weight:bold;">−${l.deductedMB} MB</td>
+        <td>${l.beforeMB} MB</td>
+        <td style="color:#4ade80;">${l.afterMB} MB</td>
+        <td>${l.active ? '🟧 Faol (' + new Date(l.expiresAt).toLocaleDateString('uz-UZ') + ' gacha)' : '↩️ Serverga qaytarilgan'}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" style="text-align:center; color:#94a3b8;">Hali hech kim ro‘yxatdan o‘tmagan</td></tr>';
 
   const tbody = document.getElementById('adminUsersTable');
   if (!data.users || !data.users.length) {
@@ -85,15 +159,17 @@ async function loadAdminStats() {
 
   tbody.innerHTML = data.users.map(u => `
     <tr>
-      <td>${u.name}</td>
-      <td>${u.email}</td>
-      <td>${u.plan}</td>
-      <td style="color:#f59e0b; font-weight:bold;">-500 MB (524,288,000 bayt)</td>
+      <td>${esc(u.name)}</td>
+      <td>${esc(u.email)}</td>
+      <td>${esc(u.plan)}</td>
+      <td style="color:#f59e0b; font-weight:bold;">${u.bonusActive ? '-500 MB (524,288,000 bayt)' : '0 MB (bonus muddati tugagan)'}</td>
     </tr>
   `).join('');
 }
 
 loadAdminStats();
+// Har 5 soniyada jonli yangilash
+setInterval(() => { if (!document.getElementById('admErr')) loadAdminStats(); }, 5000);
 </script>
 </body>
 </html>

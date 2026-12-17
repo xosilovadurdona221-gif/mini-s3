@@ -13,6 +13,9 @@ const DB_PATH = path.join(DATA_DIR, 'buluts3.db');
 const DEFAULT_ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
 const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@BulutS3!2026';
 
+// Serverning umumiy xotira sig'imi (MB). O'zgartirish: SERVER_CAPACITY_MB=20480 node server.js
+const SERVER_CAPACITY_BYTES = (Number(process.env.SERVER_CAPACITY_MB) || 10240) * 1024 * 1024;
+
 let dbInstance = null;
 
 function initDb() {
@@ -115,6 +118,18 @@ function initDb() {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    -- Har bir yangi foydalanuvchiga berilgan 500 MB bonus server xotirasidan
+    -- qancha ayirilganini qayd etuvchi jurnal (ledger)
+    CREATE TABLE IF NOT EXISTS bonus_ledger (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      bytes INTEGER NOT NULL,
+      server_free_before INTEGER NOT NULL,
+      server_free_after INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
     CREATE INDEX IF NOT EXISTS idx_buckets_user ON buckets(user_id);
     CREATE INDEX IF NOT EXISTS idx_objects_user ON objects(user_id);
     CREATE INDEX IF NOT EXISTS idx_objects_bucket ON objects(bucket_id);
@@ -137,12 +152,67 @@ function initDb() {
     );
   }
 
+  // Jurnal paydo bo'lishidan oldin ro'yxatdan o'tgan foydalanuvchilar uchun yozuvlarni tiklash
+  const missing = db
+    .prepare(
+      `SELECT id, bonus_bytes, created_at FROM users
+       WHERE id NOT IN (SELECT user_id FROM bonus_ledger) ORDER BY created_at`
+    )
+    .all();
+  if (missing.length) {
+    const already = Number(
+      db.prepare('SELECT COALESCE(SUM(bytes),0) AS s FROM bonus_ledger').get().s
+    );
+    let free = SERVER_CAPACITY_BYTES - already;
+    for (const u of missing) {
+      const after = free - Number(u.bonus_bytes);
+      db.prepare(
+        `INSERT INTO bonus_ledger (user_id, bytes, server_free_before, server_free_after, created_at)
+         VALUES (?, ?, ?, ?, ?)`
+      ).run(u.id, u.bonus_bytes, free, after, u.created_at);
+      free = after;
+    }
+  }
+
   dbInstance = db;
   return db;
 }
 
+/**
+ * Server xotirasining joriy taqsimoti.
+ *  bo'sh joy = umumiy sig'im − faol bonuslar − faol pullik tariflar
+ * Muddati tugagan bonus/tarif avtomatik ravishda serverga qaytariladi.
+ */
+function getServerCapacity(db) {
+  const nowIso = new Date().toISOString();
+  const bonus = db
+    .prepare(
+      `SELECT COUNT(*) AS n, COALESCE(SUM(bonus_bytes),0) AS s
+       FROM users WHERE bonus_expires_at > ?`
+    )
+    .get(nowIso);
+  const plans = db
+    .prepare(
+      `SELECT COALESCE(SUM(storage_bytes),0) AS s FROM storage_purchases
+       WHERE plan_type = 'permanent' OR expires_at > ?`
+    )
+    .get(nowIso);
+  const totalBytes = SERVER_CAPACITY_BYTES;
+  const bonusBytes = Number(bonus.s);
+  const planBytes = Number(plans.s);
+  return {
+    totalBytes,
+    activeBonusUsers: Number(bonus.n),
+    bonusBytes,
+    planBytes,
+    freeBytes: totalBytes - bonusBytes - planBytes,
+  };
+}
+
 module.exports = {
   initDb,
+  getServerCapacity,
+  SERVER_CAPACITY_BYTES,
   DATA_DIR,
   OBJECTS_DIR,
   DB_PATH,

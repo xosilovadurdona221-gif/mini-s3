@@ -3,6 +3,46 @@
 const { generateId } = require('../crypto');
 const { PLANS, getPlanById, calculateUserQuota } = require('../pricing');
 const { getAuthenticatedUser, sendJson, readJsonBody } = require('../auth');
+const { getServerCapacity } = require('../db');
+
+function luhnOk(digits) {
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let d = Number(digits[digits.length - 1 - i]);
+    if (i % 2 === 1) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+  }
+  return sum % 10 === 0;
+}
+
+/**
+ * VISA karta tekshiruvi. CVV va amal qilish muddati faqat tekshiriladi,
+ * hech qachon bazaga yozilmaydi (faqat oxirgi 4 raqam saqlanadi).
+ */
+function validateVisa(cardNumber, expiry, cvv) {
+  const digits = String(cardNumber || '').replace(/\D/g, '');
+  if (!/^4\d{15}$/.test(digits)) {
+    return { ok: false, error: "Faqat VISA karta qabul qilinadi: 4 bilan boshlanuvchi 16 ta raqam kiriting" };
+  }
+  if (!luhnOk(digits)) {
+    return { ok: false, error: "Karta raqami noto'g'ri (tekshiruv raqami mos kelmadi)" };
+  }
+  const m = String(expiry || '').match(/^(\d{2})\/(\d{2})$/);
+  if (!m || Number(m[1]) < 1 || Number(m[1]) > 12) {
+    return { ok: false, error: "Amal qilish muddatini OO/YY ko'rinishida kiriting" };
+  }
+  const expEnd = new Date(2000 + Number(m[2]), Number(m[1]), 1); // oy oxiridan keyingi kun
+  if (expEnd <= new Date()) {
+    return { ok: false, error: "Kartaning amal qilish muddati tugagan" };
+  }
+  if (!/^\d{3}$/.test(String(cvv || ''))) {
+    return { ok: false, error: "CVV kodi 3 ta raqamdan iborat bo'lishi kerak" };
+  }
+  return { ok: true, digits };
+}
 
 async function handleBillingRoutes(db, req, res, pathname) {
   // Public endpoint to list all monthly & permanent storage plans
@@ -31,12 +71,17 @@ async function handleBillingRoutes(db, req, res, pathname) {
       return sendJson(res, 404, { error: 'Tanlangan tarif topilmadi' });
     }
 
-    const paymentMethod = String(body.paymentMethod || 'card').slice(0, 32);
-    const rawCard = String(body.cardNumber || '').replace(/\D/g, '');
-    if (rawCard.length < 12 || rawCard.length > 19) {
-      return sendJson(res, 400, {
-        error: "Yaroqli karta raqamini kiriting (16 ta raqam)",
-      });
+    // Faqat VISA kartalari qabul qilinadi (Uzcard / Humo o'chirilgan)
+    const paymentMethod = 'visa';
+    const check = validateVisa(body.cardNumber, body.expiry, body.cvv);
+    if (!check.ok) {
+      return sendJson(res, 400, { error: check.error });
+    }
+    const rawCard = check.digits;
+
+    // Server xotirasida bu tarif uchun joy bormi?
+    if (getServerCapacity(db).freeBytes < plan.bytes) {
+      return sendJson(res, 507, { error: "Serverda bu tarif uchun yetarli bo'sh joy qolmadi" });
     }
     const cardLast4 = rawCard.slice(-4);
 
